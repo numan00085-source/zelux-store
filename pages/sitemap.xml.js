@@ -38,7 +38,7 @@ export async function getServerSideProps({ res }) {
 
   const urls = [
     ...STATIC_PATHS.map(path => ({ loc: `${SITE_URL}${path}`, priority: path === '/' ? '1.0' : '0.8' })),
-    ...products.map(p => ({ loc: `${SITE_URL}/products/${p.slug}`, priority: '0.7' })),
+    ...products.map(p => ({ loc: `${SITE_URL}/products/${p.slug || p.id}`, priority: '0.7' })),
   ];
 
   res.setHeader('Content-Type', 'text/xml');

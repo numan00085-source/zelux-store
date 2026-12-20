@@ -19,7 +19,7 @@ function escapeXml(str) {
 
 function buildFeedXml(products) {
   const items = products.map(p => {
-    const link = `${SITE_URL}/products/${p.slug}`;
+    const link = `${SITE_URL}/products/${p.slug || p.id}`;
     const imageLink = p.images?.[0] || '';
     const availability = p.inStock !== false ? 'in stock' : 'out of stock';
     // condition/brand are required-or-recommended by Google's spec; every

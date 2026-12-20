@@ -118,7 +118,7 @@ function RelatedProducts({ currentProduct }) {
           {related.map(p => {
             const disc = p.originalPrice ? Math.round(((p.originalPrice - p.price) / p.originalPrice) * 100) : null;
             return (
-              <a key={p.id} href={`/products/${p.slug}`} className="group block">
+              <a key={p.id} href={`/products/${p.slug || p.id}`} className="group block">
                 <div className="relative overflow-hidden rounded-xl bg-zelux-navy-card border border-zelux-gray-mid/30 group-hover:border-zelux-cyan/50 transition-colors aspect-[3/4]">
                   <img src={p.images?.[0]} alt={p.name} className="w-full h-full object-cover transition-all duration-500 group-hover:scale-105" />
                   <div className="absolute inset-0 bg-gradient-to-t from-zelux-navy/60 via-transparent to-transparent"></div>
@@ -168,7 +168,7 @@ export default function ProductPage() {
     fetch('/api/products-list')
       .then(r => r.json())
       .then(data => {
-        const found = data.find(p => p.slug === slug);
+        const found = data.find(p => p.slug === slug || p.id === slug);
         setProduct(found || null);
         setLoading(false);
       })

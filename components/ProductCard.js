@@ -68,7 +68,7 @@ export default function ProductCard({ product }) {
 
   return (
     <div className="group relative card-lift">
-      <Link href={`/products/${product.slug}`}>
+      <Link href={`/products/${product.slug || product.id}`}>
         <div className="relative overflow-hidden bg-zelux-navy-light rounded-xl aspect-[3/4] border border-zelux-gray-mid/30 group-hover:border-zelux-cyan/50 transition-colors duration-300"
           onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
           <img

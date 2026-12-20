@@ -1,5 +1,6 @@
 import { getAllProducts, saveAllProducts } from '../../lib/redis';
 import { seedProducts } from '../../lib/products';
+import { uniqueSlug, backfillSlugs } from '../../lib/slug';
 
 // All write methods (POST, PUT, DELETE) require this secret header so only
 // the admin panel (which knows ADMIN_SECRET) can modify the product catalog.
@@ -19,6 +20,8 @@ export default async function handler(req, res) {
         products = seedProducts;
         await saveAllProducts(products);
       }
+      // Self-heal: products added from admin before slugs existed get one now
+      if (backfillSlugs(products)) await saveAllProducts(products);
       return res.status(200).json(products);
     }
 
@@ -32,7 +35,7 @@ export default async function handler(req, res) {
 
     // ── POST: add new product ────────────────────────────────────────────
     if (req.method === 'POST') {
-      const newProduct = { ...req.body, id: `prod-${Date.now()}-${Math.random().toString(36).slice(2, 7)}` };
+      const newProduct = { ...req.body, slug: uniqueSlug(req.body.name, products), id: `prod-${Date.now()}-${Math.random().toString(36).slice(2, 7)}` };
       products.unshift(newProduct);
       await saveAllProducts(products);
       return res.status(201).json(newProduct);
@@ -44,7 +47,10 @@ export default async function handler(req, res) {
       if (!id) return res.status(400).json({ error: 'id required' });
       const idx = products.findIndex(p => p.id === id);
       if (idx === -1) return res.status(404).json({ error: 'Product not found' });
-      products[idx] = { ...products[idx], ...updates, id };
+      const merged = { ...products[idx], ...updates, id };
+      // Keep the existing slug stable (links/SEO); only create one if missing
+      merged.slug = products[idx].slug || uniqueSlug(merged.name, products, id);
+      products[idx] = merged;
       await saveAllProducts(products);
       return res.status(200).json(products[idx]);
     }
