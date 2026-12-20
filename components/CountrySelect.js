@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
+import Flag from './Flag';
 
 export const SHIPPING_COUNTRIES = [
   { code: 'US', name: 'United States (USA)' },
@@ -26,7 +27,8 @@ export default function CountrySelect({ value, onChange }) {
         onClick={() => setOpen(o => !o)}
         className="w-full bg-zelux-navy-light border border-zelux-gray-mid/40 rounded-lg px-4 py-3 text-sm text-left outline-none focus:border-zelux-cyan transition-colors flex items-center justify-between"
       >
-        <span className={selected ? 'text-zelux-white' : 'text-zelux-gray'}>
+        <span className={`flex items-center gap-3 ${selected ? 'text-zelux-white' : 'text-zelux-gray'}`}>
+          {selected && <Flag code={selected.code} width={24} />}
           {selected ? selected.name : 'Select country...'}
         </span>
         <svg className={`w-4 h-4 text-zelux-gray transition-transform ${open ? 'rotate-180' : ''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -43,7 +45,7 @@ export default function CountrySelect({ value, onChange }) {
               onClick={() => { onChange(country.code); setOpen(false); }}
               className={`w-full px-4 py-3 text-sm text-left hover:bg-zelux-cyan/10 transition-colors flex items-center gap-3 ${value === country.code ? 'text-zelux-cyan bg-zelux-cyan/5' : 'text-zelux-white'}`}
             >
-              <span className="text-lg">{country.code === 'US' ? '🇺🇸' : '🇬🇧'}</span>
+              <Flag code={country.code} width={28} />
               <span>{country.name}</span>
               {value === country.code && (
                 <svg className="ml-auto w-4 h-4 text-zelux-cyan" fill="none" viewBox="0 0 24 24" stroke="currentColor">
