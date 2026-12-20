@@ -21,8 +21,8 @@ const DEFAULTS = {
   },
   footerTagline: 'Luxury redefined for the modern era. Curated fashion and technology for those who refuse to settle.',
   footerSupportText: 'All customer support is handled exclusively via Instagram.',
-  freeShippingThreshold: 150,
-  shippingFee: 9.99,
+  freeShippingThreshold: 49,
+  shippingFee: 5.99,
   navLinkApparel: 'Apparel',
   navLinkFootwear: 'Footwear',
   navLinkElectronics: 'Electronics',
@@ -140,8 +140,17 @@ export default async function handler(req, res) {
     const redis = getRedis();
     const data = await redis.get(SETTINGS_KEY);
     const saved = data ? JSON.parse(data) : {};
-    res.json({ ...DEFAULTS, ...saved });
+    const merged = { ...DEFAULTS, ...saved };
+    // Defence in depth: never send anything that looks like a credential to browsers
+    for (const k of Object.keys(merged)) {
+      if (/secret|token|password|privatekey|accesstoken|webhook/i.test(k)) delete merged[k];
+    }
+    res.json(merged);
   } catch (err) {
-    res.json(DEFAULTS);
+    const safe = { ...DEFAULTS };
+    for (const k of Object.keys(safe)) {
+      if (/secret|token|password|privatekey|accesstoken|webhook/i.test(k)) delete safe[k];
+    }
+    res.json(safe);
   }
 }

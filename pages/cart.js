@@ -84,6 +84,18 @@ export default function Cart() {
                 <div className="flex justify-between text-sm"><span>Shipping</span><span className="text-zelux-white">{isAllDigitalCart ? 'N/A (digital)' : isFree ? 'Free' : `$${shippingFee.toFixed(2)}`}</span></div>
                 <div className="border-t border-zelux-gray-mid/30 pt-3 flex justify-between font-medium text-zelux-white"><span>Total</span><span className="text-zelux-cyan font-semibold">${grandTotal.toFixed(2)}</span></div>
               </div>
+              {!isAllDigitalCart && (
+                <div className="mb-5">
+                  <p className="text-xs text-center mb-2 text-zelux-gray">
+                    {isFree
+                      ? <span className="text-emerald-400 font-medium">You've unlocked free shipping!</span>
+                      : <>Add <span className="text-zelux-cyan font-semibold">${(freeShippingThreshold - total).toFixed(2)}</span> more for free shipping</>}
+                  </p>
+                  <div className="h-1.5 rounded-full bg-zelux-gray-mid/30 overflow-hidden">
+                    <div className="h-full rounded-full bg-gradient-to-r from-zelux-cyan to-emerald-400 transition-all duration-500" style={{ width: `${Math.min(100, (total / freeShippingThreshold) * 100)}%` }} />
+                  </div>
+                </div>
+              )}
               <Link href="/checkout" className="btn-glow block w-full bg-zelux-cyan text-zelux-navy text-center py-4 text-xs tracking-widest uppercase font-semibold rounded-full hover:shadow-glow-lg hover:scale-[1.02] transition-all duration-300">Proceed to Checkout</Link>
               {!isAllDigitalCart && (
                 <p className="text-xs text-zelux-gray text-center mt-4">Free shipping on orders over ${freeShippingThreshold}</p>

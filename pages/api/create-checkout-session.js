@@ -1,5 +1,6 @@
 import Stripe from 'stripe';
-import { getEffectiveStripeKeys, checkRateLimit, getRedis } from '../../lib/redis';
+import { getEffectiveStripeKeys, checkRateLimit, getRedis, getAllProducts } from '../../lib/redis';
+import { seedProducts } from '../../lib/products';
 import { SHIPPING_COUNTRIES } from '../../components/CountrySelect';
 
 function getClientIp(req) {
@@ -30,9 +31,52 @@ export default async function handler(req, res) {
   }
 
   const stripe = new Stripe(secretKey);
-  const { cart, form, total } = req.body;
+  const { cart: clientCart, form } = req.body || {};
+  if (!Array.isArray(clientCart) || clientCart.length === 0 || clientCart.length > 30 || !form || typeof form !== 'object') {
+    return res.status(400).json({ error: 'Your cart is empty or invalid.' });
+  }
+  if (typeof form.email !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email) || !form.name) {
+    return res.status(400).json({ error: 'A valid name and email are required.' });
+  }
 
   try {
+    // SECURITY: the browser's cart is only trusted for WHICH product, variant
+    // and quantity. Price, name, image, digital flag and download link are
+    // always re-read from the server catalog, so a tampered request cannot
+    // buy anything at a custom price or attach a different file link.
+    const catalog = (await getAllProducts()) || seedProducts;
+    const clip = (v, n) => (typeof v === 'string' ? v.trim().slice(0, n) : '');
+    const cart = clientCart.map(item => {
+      const p = catalog.find(x => x.id === item.id);
+      if (!p || p.inStock === false) {
+        const e = new Error(`"${clip(item && item.name, 80) || 'An item'}" is no longer available. Please remove it from your cart.`);
+        e.status = 400;
+        throw e;
+      }
+      const qty = Math.min(20, Math.max(1, parseInt(item.quantity, 10) || 1));
+      const cust = item.customization && typeof item.customization === 'object'
+        ? { name: clip(item.customization.name, 20), number: clip(item.customization.number, 6) }
+        : null;
+      return {
+        id: p.id,
+        name: p.name,
+        price: Number(p.price),
+        images: (p.images || []).filter(u => /^https?:\/\//.test(u || '')),
+        isDigital: !!p.isDigital,
+        fileUrl: p.isDigital ? (p.fileUrl || '') : '',
+        quantity: qty,
+        selectedVariant: clip(item.selectedVariant, 60),
+        customization: p.customizable ? cust : null,
+      };
+    });
+    if (cart.some(i => !(i.price > 0))) {
+      return res.status(400).json({ error: 'A product in your cart has no valid price.' });
+    }
+    const physical = cart.some(i => !i.isDigital);
+    if (physical && !SHIPPING_COUNTRIES.some(c => c.code === form.country)) {
+      return res.status(400).json({ error: 'Please select a supported shipping country.' });
+    }
+
     const line_items = cart.map(item => {
       const parts = [item.selectedVariant];
       if (item.customization && (item.customization.name || item.customization.number)) {
@@ -43,7 +87,7 @@ export default async function handler(req, res) {
       return {
         price_data: {
           currency: 'usd',
-          product_data: { name: `${item.name}${label ? ` (${label})` : ''}`, images: [item.images[0]] },
+          product_data: { name: `${item.name}${label ? ` (${label})` : ''}`, ...(item.images[0] ? { images: [item.images[0]] } : {}) },
           unit_amount: Math.round(item.price * 100),
         },
         quantity: item.quantity,
@@ -91,8 +135,8 @@ export default async function handler(req, res) {
     const redis = getRedis();
     const settingsRaw = await redis.get('zelux:settings');
     const settings = settingsRaw ? JSON.parse(settingsRaw) : {};
-    const freeShippingThreshold = settings.freeShippingThreshold ?? 150;
-    const shippingFee = settings.shippingFee ?? 9.99;
+    const freeShippingThreshold = settings.freeShippingThreshold ?? 49;
+    const shippingFee = settings.shippingFee ?? 5.99;
     const isAllDigitalCart = cart.length > 0 && cart.every(item => item.isDigital);
 
     // total is computed server-side from the cart's own prices/quantities,
@@ -164,6 +208,7 @@ export default async function handler(req, res) {
 
     res.json({ url: session.url });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    console.error('create-checkout-session error', err);
+    res.status(err.status || 500).json({ error: err.message });
   }
 }

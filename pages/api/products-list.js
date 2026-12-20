@@ -1,14 +1,12 @@
 import { getAllProducts, saveAllProducts } from '../../lib/redis';
 import { seedProducts } from '../../lib/products';
+import { isAdminRequest } from '../../lib/adminAuth';
 import { uniqueSlug, backfillSlugs } from '../../lib/slug';
 
 // All write methods (POST, PUT, DELETE) require this secret header so only
 // the admin panel (which knows ADMIN_SECRET) can modify the product catalog.
 function isAuthorized(req) {
-  const secret = process.env.ADMIN_SECRET;
-  // If ADMIN_SECRET is not set in env vars, allow all writes (dev/setup mode)
-  if (!secret) return true;
-  return req.headers['x-admin-secret'] === secret;
+  return isAdminRequest(req);
 }
 
 export default async function handler(req, res) {

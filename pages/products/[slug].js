@@ -4,6 +4,7 @@ import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
 import ReviewSection from '../../components/ReviewSection';
 import { useCartStore, useWishlistStore } from '../../lib/store';
+import useSettings from '../../lib/useSettings';
 
 function ReviewBadge({ productId }) {
   const [stats, setStats] = useState(null);
@@ -40,6 +41,7 @@ function ReviewBadge({ productId }) {
 }
 
 function UrgencyBadges({ productId }) {
+  const siteSettings = useSettings();
   const [viewers, setViewers] = useState(null);
   const [stockLeft, setStockLeft] = useState(null);
 
@@ -60,7 +62,7 @@ function UrgencyBadges({ productId }) {
     return () => clearInterval(interval);
   }, [productId]);
 
-  if (!viewers) return null;
+  if (!viewers || siteSettings?.fomoEnabled === false) return null;
 
   return (
     <div className="flex flex-col gap-1.5 mb-4">
@@ -144,6 +146,7 @@ function RelatedProducts({ currentProduct }) {
 export default function ProductPage() {
   const router = useRouter();
   const { slug } = router.query;
+  const siteSettings = useSettings();
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
   const [selectedVariant, setSelectedVariant] = useState(null);
@@ -410,7 +413,7 @@ export default function ProductPage() {
 
               {/* Trust signals */}
               <div className="hidden sm:flex gap-4 mt-4 flex-wrap">
-                {['Free shipping on $49+','Secure checkout','Worldwide delivery'].map(t => (
+                {[`Free shipping on $${siteSettings?.freeShippingThreshold ?? 49}+`,'Secure checkout','Worldwide delivery'].map(t => (
                   <div key={t} className="flex items-center gap-1.5 text-[11px] text-zelux-gray">
                     <svg className="w-3 h-3 text-zelux-cyan" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7"/></svg>
                     {t}

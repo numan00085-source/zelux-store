@@ -1,4 +1,5 @@
 import { put } from '@vercel/blob';
+import { checkRateLimit } from '../../lib/redis';
 
 export const config = {
   api: {
@@ -19,8 +20,19 @@ export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).end();
 
   try {
+    const fwd = req.headers['x-forwarded-for'];
+    const ip = fwd ? fwd.split(',')[0].trim() : (req.headers['x-real-ip'] || req.socket?.remoteAddress || 'unknown');
+    const rl = await checkRateLimit(ip, 'support-upload', 10).catch(() => ({ allowed: true }));
+    if (rl.blocked) return res.status(403).json({ error: 'Access denied.' });
+    if (!rl.allowed) return res.status(429).json({ error: 'Too many uploads. Please wait a minute.' });
+
     const filename = req.headers['x-filename'] || `upload-${Date.now()}.jpg`;
     const contentType = req.headers['content-type'] || 'image/jpeg';
+    // Public endpoint: only real images, so it cannot host HTML/JS/executables
+    const allowed = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/heic'];
+    if (!allowed.includes(String(contentType).split(';')[0].trim().toLowerCase())) {
+      return res.status(400).json({ error: 'Only image uploads are allowed.' });
+    }
     const fileBuffer = await buffer(req);
 
     if (fileBuffer.length > 8 * 1024 * 1024) {

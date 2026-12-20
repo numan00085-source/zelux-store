@@ -42,10 +42,7 @@ export default async function handler(req, res) {
 
     // Check adminKey from body OR x-admin-key header (sent by admin proxy)
     const headerKey = req.headers['x-admin-key'] || '';
-    const isAdmin = (adminKey && adminKey === ADMIN_KEY) ||
-                    (headerKey && headerKey === ADMIN_KEY) ||
-                    (adminKey && ADMIN_KEY === '') ||
-                    (headerKey && ADMIN_KEY === '');
+    const isAdmin = !!ADMIN_KEY && ((adminKey && adminKey === ADMIN_KEY) || (headerKey && headerKey === ADMIN_KEY));
     let verified = false;
 
     // Non-admin customers must have a delivered order
@@ -99,7 +96,7 @@ export default async function handler(req, res) {
   // DELETE — admin only
   if (req.method === 'DELETE') {
     const { reviewId, adminKey } = req.body || {};
-    if (!adminKey || adminKey !== ADMIN_KEY) {
+    if (!ADMIN_KEY || !adminKey || adminKey !== ADMIN_KEY) {
       return res.status(403).json({ error: 'Unauthorized' });
     }
     if (!reviewId) {

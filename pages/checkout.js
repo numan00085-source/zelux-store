@@ -20,7 +20,7 @@ export default function Checkout() {
   const [form, setForm] = useState({ name: '', email: '', phone: '', address: '', city: '', state: '', zip: '', country: '' });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [shippingConfig, setShippingConfig] = useState({ freeShippingThreshold: 150, shippingFee: 9.99 });
+  const [shippingConfig, setShippingConfig] = useState({ freeShippingThreshold: 49, shippingFee: 5.99 });
   const [savedAddresses, setSavedAddresses] = useState([]);
   const [selectedAddressId, setSelectedAddressId] = useState('');
 
@@ -33,7 +33,7 @@ export default function Checkout() {
   }, [user, hydrated]);
 
   useEffect(() => {
-    fetch('/api/settings').then(r => r.json()).then(d => setShippingConfig({ freeShippingThreshold: d.freeShippingThreshold ?? 150, shippingFee: d.shippingFee ?? 9.99 })).catch(() => {});
+    fetch('/api/settings').then(r => r.json()).then(d => setShippingConfig({ freeShippingThreshold: d.freeShippingThreshold ?? 49, shippingFee: d.shippingFee ?? 5.99 })).catch(() => {});
   }, []);
 
   useEffect(() => {

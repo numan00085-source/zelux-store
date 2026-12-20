@@ -10,6 +10,9 @@ function getClientIp(req) {
 export default async function handler(req, res) {
   try {
     if (req.method === 'GET') {
+      const rl = await checkRateLimit(getClientIp(req), 'support-read', 60);
+      if (rl.blocked) return res.status(403).json({ error: 'Access denied.' });
+      if (!rl.allowed) return res.status(429).json({ error: 'Too many requests. Please slow down.' });
       const { email } = req.query;
       if (!email) return res.status(400).json({ error: 'Email is required.' });
       const convo = await getSupportConversation(email);
