@@ -5,8 +5,8 @@ import { uniqueSlug, backfillSlugs } from '../../lib/slug';
 
 // All write methods (POST, PUT, DELETE) require this secret header so only
 // the admin panel (which knows ADMIN_SECRET) can modify the product catalog.
-function isAuthorized(req) {
-  return isAdminRequest(req);
+async function isAuthorized(req) {
+  return await isAdminRequest(req);
 }
 
 export default async function handler(req, res) {
@@ -24,7 +24,7 @@ export default async function handler(req, res) {
     }
 
     // ── All write methods require admin secret ───────────────────────────
-    if (!isAuthorized(req)) {
+    if (!(await isAuthorized(req))) {
       return res.status(401).json({ error: 'Unauthorized' });
     }
 

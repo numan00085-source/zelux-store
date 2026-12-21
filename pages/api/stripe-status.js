@@ -9,7 +9,7 @@ const modeOf = k => (!k ? null : /^(sk|rk|pk)_live_/.test(k) ? 'live' : /^(sk|rk
 
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
-  if (!isAdminRequest(req)) return res.status(401).json({ error: 'Unauthorized' });
+  if (!(await isAdminRequest(req))) return res.status(401).json({ error: 'Unauthorized' });
 
   const checks = [];
   const add = (id, label, status, detail) => checks.push({ id, label, status, detail });

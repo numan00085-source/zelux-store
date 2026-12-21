@@ -6,8 +6,8 @@ import { isAdminRequest } from '../../lib/adminAuth';
 
 const OFFERS_KEY = 'zelux:offers';
 
-function isAuthorized(req) {
-  return isAdminRequest(req);
+async function isAuthorized(req) {
+  return await isAdminRequest(req);
 }
 
 async function getOffers() {
@@ -28,7 +28,7 @@ export default async function handler(req, res) {
       return res.status(200).json(offers);
     }
 
-    if (!isAuthorized(req)) {
+    if (!(await isAuthorized(req))) {
       return res.status(401).json({ error: 'Unauthorized' });
     }
 
