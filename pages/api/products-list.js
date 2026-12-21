@@ -20,7 +20,9 @@ export default async function handler(req, res) {
       }
       // Self-heal: products added from admin before slugs existed get one now
       if (backfillSlugs(products)) await saveAllProducts(products);
-      return res.status(200).json(products);
+      // Purchase cost and supplier link are private: only the admin panel sees them
+      if (await isAdminRequest(req)) return res.status(200).json(products);
+      return res.status(200).json(products.map(({ cost, supplierUrl, ...pub }) => pub));
     }
 
     // ── All write methods require admin secret ───────────────────────────

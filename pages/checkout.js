@@ -60,6 +60,19 @@ export default function Checkout() {
     }));
   };
 
+  const [couponInput, setCouponInput] = useState('');
+  const [coupon, setCoupon] = useState(null); // { code, discount }
+  const [couponMsg, setCouponMsg] = useState('');
+  const applyCouponCode = async () => {
+    setCouponMsg('');
+    try {
+      const r = await fetch('/api/coupon-validate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: couponInput, cart: cart.map(i => ({ id: i.id, quantity: i.quantity })) }) });
+      const d = await r.json();
+      if (d.valid) { setCoupon({ code: d.code, discount: d.discount }); setCouponMsg(''); }
+      else { setCoupon(null); setCouponMsg(d.message || 'Invalid code.'); }
+    } catch { setCouponMsg('Could not check the code. Try again.'); }
+  };
+
   const handleChange = e => setForm({ ...form, [e.target.name]: e.target.value });
 
   const handleSubmit = async () => {
@@ -75,7 +88,7 @@ export default function Checkout() {
       const res = await fetch('/api/create-checkout-session', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ cart, form, total }),
+        body: JSON.stringify({ cart, form: { ...form, coupon: coupon ? coupon.code : '' }, total }),
       });
       const data = await res.json();
       if (data.url) window.location.href = data.url;
@@ -93,7 +106,7 @@ export default function Checkout() {
   // contradicting what cart.js already showed the customer. isAllDigitalCart
   // must come first in this check, not be layered on top of it.
   const shipping = isAllDigitalCart ? 0 : (total >= shippingConfig.freeShippingThreshold ? 0 : shippingConfig.shippingFee);
-  const grandTotal = total + shipping;
+  const grandTotal = Math.max(0, total - (coupon ? coupon.discount : 0)) + shipping;
 
   if (!hydrated || !user) return (
     <>
@@ -227,6 +240,17 @@ export default function Checkout() {
                       <span>Subtotal</span>
                       <span>${total.toFixed(2)}</span>
                     </div>
+                    <div className="flex gap-2">
+                      <input value={couponInput} onChange={e => setCouponInput(e.target.value)} placeholder="Discount code"
+                        className="flex-1 bg-zelux-navy-light border border-zelux-gray-mid/40 rounded-lg px-3 py-2 text-sm text-zelux-white outline-none focus:border-zelux-cyan uppercase" />
+                      <button type="button" onClick={applyCouponCode} className="px-4 py-2 text-xs font-semibold rounded-lg border border-zelux-cyan/50 text-zelux-cyan hover:bg-zelux-cyan/10">Apply</button>
+                    </div>
+                    {couponMsg && <p className="text-xs text-red-400">{couponMsg}</p>}
+                    {coupon && (
+                      <div className="flex justify-between text-sm text-emerald-400">
+                        <span>Code {coupon.code}</span><span>-${coupon.discount.toFixed(2)}</span>
+                      </div>
+                    )}
                     <div className="flex justify-between text-sm text-zelux-gray">
                       <span>Shipping</span>
                       <span className={shipping === 0 ? 'text-emerald-400' : 'text-zelux-white'}>

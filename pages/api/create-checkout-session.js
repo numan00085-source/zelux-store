@@ -1,6 +1,7 @@
 import Stripe from 'stripe';
 import { getEffectiveStripeKeys, checkRateLimit, getRedis, getAllProducts } from '../../lib/redis';
 import { seedProducts } from '../../lib/products';
+import { findCoupon, applyCoupon } from '../../lib/coupons';
 import { SHIPPING_COUNTRIES } from '../../components/CountrySelect';
 
 function getClientIp(req) {
@@ -162,8 +163,26 @@ export default async function handler(req, res) {
       shippingLabel = 'Standard shipping';
     }
 
+    // Coupon: re-validated here from the server catalog; the browser's claimed discount is never used.
+    let couponCode = '';
+    let couponDiscount = 0;
+    let discounts;
+    if (form.coupon) {
+      const r = applyCoupon(await findCoupon(form.coupon), cart);
+      if (!r.ok) {
+        const e = new Error(r.message);
+        e.status = 400;
+        throw e;
+      }
+      couponCode = r.coupon.code;
+      couponDiscount = r.discount;
+      const sc = await stripe.coupons.create({ amount_off: Math.round(r.discount * 100), currency: 'usd', duration: 'once', max_redemptions: 1, name: `Code ${couponCode}` });
+      discounts = [{ coupon: sc.id }];
+    }
+
     const session = await stripe.checkout.sessions.create({
       payment_method_types: ['card'],
+      ...(discounts ? { discounts } : {}),
       line_items,
       mode: 'payment',
       shipping_options: [
@@ -201,6 +220,8 @@ export default async function handler(req, res) {
         state: clip(form.state, 40),
         zip: clip(form.zip, 15),
         itemsSummary,
+        couponCode,
+        couponDiscount: String(couponDiscount),
         isDigitalOrder: isDigitalOrder ? 'true' : 'false',
         digitalFileLinks,
       },

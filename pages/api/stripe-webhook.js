@@ -1,4 +1,5 @@
 import Stripe from 'stripe';
+import { markCouponUsed } from '../../lib/coupons';
 import { addOrder, getAllOrders, getEffectiveStripeKeys } from '../../lib/redis';
 
 export const config = {
@@ -94,12 +95,18 @@ export default async function handler(req, res) {
         // separately look up which product(s) were purchased.
         isDigitalOrder: session.metadata?.isDigitalOrder === 'true',
         digitalFileLinks: session.metadata?.digitalFileLinks || '',
+        couponCode: session.metadata?.couponCode || '',
+        couponDiscount: Number(session.metadata?.couponDiscount || 0),
+        supplierOrdered: false,
+        supplierOrderNo: '',
+        supplierCost: null,
         status: 'Processing',
         createdAt: new Date().toISOString(),
         stripeSessionId: session.id,
       };
 
       const savedOrder = await addOrder(order);
+      if (order.couponCode) { try { await markCouponUsed(order.couponCode); } catch (e) { console.error('coupon use count failed', e); } }
 
       // Notify the admin panel via push notification. This is a real
       // cross-project HTTP call (zelux-admin is a separate Vercel
