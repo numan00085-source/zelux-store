@@ -16,7 +16,7 @@ const FAQS = [
   {
     category: 'Shipping',
     items: [
-      { q: 'Do you ship worldwide?', a: 'Yes — ZELUX ships worldwide. We deliver to the United States, United Kingdom, Canada, Australia, and many more countries globally.' },
+      { q: 'Where do you ship?', a: 'ZELUX currently delivers to the United States and the United Kingdom. More countries are coming soon.' },
       { q: 'How long does shipping take?', a: 'Estimated delivery times: USA 7–10 business days, UK & Europe 8–14 business days, Asia & Australia 10–16 business days. Times may vary slightly depending on your location and customs.' },
       { q: 'How much does shipping cost?', a: 'Shipping is free on all orders over $30. For orders under $30, a flat fee of $5.99 applies. No hidden fees — the price you see at checkout is final.' },
       { q: 'Does ZELUX ship to PO Boxes?', a: 'We recommend using a physical street address to ensure smooth delivery. PO Box delivery may not be available in all regions.' },
