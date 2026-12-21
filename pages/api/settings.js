@@ -5,7 +5,7 @@ const SETTINGS_KEY = 'zelux:settings';
 const DEFAULTS = {
   heroTitle: 'ZELUX',
   heroSubtitle: 'Est. 2024 - Luxury Redefined',
-  announcementText: 'Free Shipping on Orders Over {shippingThreshold} - Worldwide Delivery - Secure Checkout - New Arrivals Weekly',
+  announcementText: 'Free Shipping on Orders Over {shippingThreshold} - US & UK Delivery - Secure Checkout - New Arrivals Weekly',
   accentColor: '#3FD8F2',
   // Each platform stores ONLY the username - the profile URL is built from
   // a per-platform template (see lib/socialPlatforms.js), so the admin
