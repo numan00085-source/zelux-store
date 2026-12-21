@@ -136,7 +136,7 @@ export default async function handler(req, res) {
     const redis = getRedis();
     const settingsRaw = await redis.get('zelux:settings');
     const settings = settingsRaw ? JSON.parse(settingsRaw) : {};
-    const freeShippingThreshold = settings.freeShippingThreshold ?? 49;
+    const freeShippingThreshold = settings.freeShippingThreshold ?? 30;
     const shippingFee = settings.shippingFee ?? 5.99;
     const isAllDigitalCart = cart.length > 0 && cart.every(item => item.isDigital);
 

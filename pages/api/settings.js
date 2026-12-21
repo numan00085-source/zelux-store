@@ -21,7 +21,7 @@ const DEFAULTS = {
   },
   footerTagline: 'Luxury redefined for the modern era. Curated fashion and technology for those who refuse to settle.',
   footerSupportText: 'All customer support is handled exclusively via Instagram.',
-  freeShippingThreshold: 49,
+  freeShippingThreshold: 30,
   shippingFee: 5.99,
   navLinkApparel: 'Apparel',
   navLinkFootwear: 'Footwear',

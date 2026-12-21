@@ -7,7 +7,7 @@ import useSettings from '../lib/useSettings';
 
 export default function Home() {
   const siteSettings = useSettings();
-  const freeShipAt = siteSettings?.freeShippingThreshold ?? 49;
+  const freeShipAt = siteSettings?.freeShippingThreshold ?? 30;
   const [allItems, setAllItems] = useState([]);
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);

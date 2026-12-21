@@ -41,7 +41,7 @@ export default function ProductCard({ product }) {
   const toggle = useWishlistStore(s => s.toggle);
   const isWishlisted = useWishlistStore(s => s.isWishlisted(product.id));
   const settings = useSettings();
-  const freeAt = settings?.freeShippingThreshold ?? 49;
+  const freeAt = settings?.freeShippingThreshold ?? 30;
   const [reviewStats, setReviewStats] = useState({ avg: 0, count: 0 });
 
   useEffect(() => {
