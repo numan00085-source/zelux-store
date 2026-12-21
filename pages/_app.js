@@ -4,6 +4,7 @@ import '../styles/globals.css';
 import AdSlot from '../components/AdSlot';
 import IntroAnimation from '../components/IntroAnimation';
 import AIChat from '../components/AIChat';
+import LaunchPopup from '../components/LaunchPopup';
 
 function MaintenanceScreen({ message }) {
   return (
@@ -86,6 +87,7 @@ export default function App({ Component, pageProps }) {
       {!introDone && <IntroAnimation onComplete={() => setIntroDone(true)} />}
       <Component {...pageProps} />
       <AdSlot placement="homepage-social-bar" />
+      {introDone && <LaunchPopup />}
       <AIChat />
     </>
   );

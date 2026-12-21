@@ -49,6 +49,14 @@ const DEFAULTS = {
   emailPopupEnabled: true,
   emailPopupTitle: 'Get 10% Off Your First Order',
   emailPopupSubtitle: 'Join the ZELUX community and be first to know about new drops.',
+  // New-drop popup (admin → Settings → Sales Tools)
+  launchPopupEnabled: false,
+  launchPopupProductId: '',
+  launchPopupDelay: 3,
+  launchPopupBadge: 'Top Luxury · New Drop',
+  launchPopupTitle: '',
+  launchPopupSubtitle: '',
+  launchPopupButton: 'Shop Now',
   // FOMO
   fomoEnabled: true,
   // About Page
