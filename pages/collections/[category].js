@@ -13,6 +13,9 @@ export default function CollectionPage() {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
+  const [sort, setSort] = useState('featured');
+  const [maxPrice, setMaxPrice] = useState('');
+  const [onlyDeals, setOnlyDeals] = useState(false);
 
   useEffect(() => {
     if (!category) return;
@@ -42,6 +45,18 @@ export default function CollectionPage() {
     ));
   }, [searchQuery, allItems]);
 
+  const shown = [...items]
+    .filter(p => (!maxPrice || Number(p.price) <= Number(maxPrice)) && (!onlyDeals || p.originalPrice > p.price))
+    .sort((a, b) => {
+      if (sort === 'price-asc') return a.price - b.price;
+      if (sort === 'price-desc') return b.price - a.price;
+      if (sort === 'discount') {
+        const d = p => (p.originalPrice > p.price ? (p.originalPrice - p.price) / p.originalPrice : 0);
+        return d(b) - d(a);
+      }
+      return 0;
+    });
+
   return (
     <>
       <Navbar />
@@ -66,18 +81,39 @@ export default function CollectionPage() {
             </div>
           </div>
         </div>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-16">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10">
+          {!loading && allItems.length > 0 && (
+            <div className="flex flex-wrap items-center gap-3 mb-6 pb-4 border-b border-zelux-gray-mid/30 text-xs">
+              <span className="text-zelux-gray mr-auto">{shown.length} result{shown.length === 1 ? '' : 's'}</span>
+              <label className="flex items-center gap-2 text-zelux-gray cursor-pointer">
+                <input type="checkbox" checked={onlyDeals} onChange={e => setOnlyDeals(e.target.checked)} /> Deals only
+              </label>
+              <select value={maxPrice} onChange={e => setMaxPrice(e.target.value)} className="bg-zelux-navy-card border border-zelux-gray-mid/40 rounded-lg px-3 py-2 text-zelux-white outline-none">
+                <option value="">Any price</option>
+                <option value="25">Under $25</option>
+                <option value="50">Under $50</option>
+                <option value="100">Under $100</option>
+                <option value="200">Under $200</option>
+              </select>
+              <select value={sort} onChange={e => setSort(e.target.value)} className="bg-zelux-navy-card border border-zelux-gray-mid/40 rounded-lg px-3 py-2 text-zelux-white outline-none">
+                <option value="featured">Sort: Featured</option>
+                <option value="price-asc">Price: Low to High</option>
+                <option value="price-desc">Price: High to Low</option>
+                <option value="discount">Biggest discount</option>
+              </select>
+            </div>
+          )}
           {loading ? (
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
               {[...Array(8)].map((_, i) => <div key={i} className="shimmer-bg rounded-xl aspect-[3/4]"></div>)}
             </div>
-          ) : items.length === 0 ? (
+          ) : shown.length === 0 ? (
             <p className="text-center text-zelux-gray text-sm py-12">
               {searchQuery ? `No products found matching "${searchQuery}".` : 'No products found in this collection yet.'}
             </p>
           ) : (
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
-              {items.map(p => <ProductCard key={p.id} product={p} />)}
+              {shown.map(p => <ProductCard key={p.id} product={p} />)}
             </div>
           )}
         </div>

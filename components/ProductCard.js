@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { useState, useRef, useEffect } from 'react';
 import { useWishlistStore } from '../lib/store';
+import useSettings from '../lib/useSettings';
 
 function MiniStars({ rating, count }) {
   if (!count) return null;
@@ -39,6 +40,8 @@ export default function ProductCard({ product }) {
   const touchStartX = useRef(null);
   const toggle = useWishlistStore(s => s.toggle);
   const isWishlisted = useWishlistStore(s => s.isWishlisted(product.id));
+  const settings = useSettings();
+  const freeAt = settings?.freeShippingThreshold ?? 49;
   const [reviewStats, setReviewStats] = useState({ avg: 0, count: 0 });
 
   useEffect(() => {
@@ -53,7 +56,7 @@ export default function ProductCard({ product }) {
       })
       .catch(() => {});
   }, [product.id]);
-  const discount = product.originalPrice ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100) : null;
+  const discount = product.originalPrice > product.price ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100) : null;
   const imgs = product.images || [];
 
   const onTouchStart = (e) => { touchStartX.current = e.touches[0].clientX; };
@@ -104,15 +107,6 @@ export default function ProductCard({ product }) {
             </div>
           )}
 
-          {/* Price always visible at bottom of image */}
-          <div className="absolute bottom-0 left-0 right-0 px-3 py-2.5 z-10">
-            <div className="flex items-center gap-2">
-              <span className="text-sm font-semibold text-zelux-cyan">${product.price}</span>
-              {product.originalPrice && (
-                <span className="text-xs text-zelux-gray/70 line-through">${product.originalPrice}</span>
-              )}
-            </div>
-          </div>
         </div>
 
         {/* Product info below image */}
@@ -120,6 +114,18 @@ export default function ProductCard({ product }) {
           <p className="text-[10px] text-zelux-gray tracking-widest uppercase mb-0.5">{product.isDigital ? 'Digital' : product.category}</p>
           <h3 className="text-sm font-medium text-zelux-white group-hover:text-zelux-cyan transition-colors duration-300 line-clamp-2 leading-snug">{product.name}</h3>
           <MiniStars rating={reviewStats.avg} count={reviewStats.count} />
+          <div className="mt-1.5 flex items-baseline flex-wrap gap-x-2">
+            <span className="text-lg font-semibold text-zelux-white leading-none">${Number(product.price).toFixed(2)}</span>
+            {product.originalPrice > product.price && (
+              <span className="text-xs text-zelux-gray line-through">${Number(product.originalPrice).toFixed(2)}</span>
+            )}
+            {discount > 0 && <span className="text-xs font-semibold text-red-400">Save {discount}%</span>}
+          </div>
+          {settings?.cardShippingLine !== false && !product.isDigital && (
+            <p className="text-[11px] text-emerald-400/90 mt-1">
+              {Number(product.price) >= freeAt ? 'FREE shipping' : `Free shipping over $${freeAt}`}
+            </p>
+          )}
         </div>
       </Link>
 

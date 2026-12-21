@@ -1,3 +1,4 @@
+import AnnouncementBar from './AnnouncementBar';
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
@@ -26,6 +27,7 @@ export default function Navbar() {
 
   return (
     <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${scrolled ? 'bg-zelux-navy/95 backdrop-blur-md shadow-glow-sm' : 'bg-zelux-navy/80 backdrop-blur-sm'} border-b border-zelux-gray-mid/40`}>
+      <AnnouncementBar />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between h-16">
         <div className="flex items-center gap-8">
           <button onClick={() => setMenuOpen(!menuOpen)} className="lg:hidden p-2 group">

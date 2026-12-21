@@ -115,3 +115,4 @@ body {
 .nav-link:hover::after {
   width: 100%;
 }
+body.has-announcement main { margin-top: 28px; }
