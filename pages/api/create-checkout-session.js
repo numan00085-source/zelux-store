@@ -190,16 +190,16 @@ export default async function handler(req, res) {
       // means there is exactly one address the customer ever provides, and
       // exactly one address that ever reaches the admin panel.
       metadata: {
-        customerName: form.name,
-        customerEmail: form.email,
-        customerPhone: form.phone || '',
+        customerName: clip(form.name, 100),
+        customerEmail: clip(form.email, 150),
+        customerPhone: clip(form.phone, 30),
         shippingAddress: isDigitalOrder && !form.address
           ? 'Not applicable - digital order, delivered via email'
-          : `${form.address}, ${form.city}, ${form.state} ${form.zip}, ${SHIPPING_COUNTRIES.find(c => c.code === form.country)?.name || form.country}`,
-        countryCode: form.country || '',
-        city: form.city || '',
-        state: form.state || '',
-        zip: form.zip || '',
+          : `${clip(form.address, 200)}, ${clip(form.city, 80)}, ${clip(form.state, 40)} ${clip(form.zip, 15)}, ${SHIPPING_COUNTRIES.find(c => c.code === form.country)?.name || clip(form.country, 3)}`,
+        countryCode: clip(form.country, 3),
+        city: clip(form.city, 80),
+        state: clip(form.state, 40),
+        zip: clip(form.zip, 15),
         itemsSummary,
         isDigitalOrder: isDigitalOrder ? 'true' : 'false',
         digitalFileLinks,

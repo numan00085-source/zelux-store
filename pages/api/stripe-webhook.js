@@ -1,5 +1,5 @@
 import Stripe from 'stripe';
-import { addOrder, getEffectiveStripeKeys } from '../../lib/redis';
+import { addOrder, getAllOrders, getEffectiveStripeKeys } from '../../lib/redis';
 
 export const config = {
   api: {
@@ -37,8 +37,17 @@ export default async function handler(req, res) {
     if (webhookSecret && sig) {
       event = stripe.webhooks.constructEvent(buf, sig, webhookSecret);
     } else {
-      // Fallback: no webhook secret configured, parse raw body (less secure, but functional)
-      event = JSON.parse(buf.toString());
+      // No STRIPE_WEBHOOK_SECRET configured. The body can NOT be trusted (anyone
+      // can POST a fake "payment completed" event), so only use it to learn
+      // which Checkout Session is meant, then re-read that session from Stripe
+      // itself. A forged id simply fails to load or is not paid.
+      const claimed = JSON.parse(buf.toString());
+      const sid = claimed?.data?.object?.id;
+      if (claimed?.type !== 'checkout.session.completed' || typeof sid !== 'string' || !/^cs_/.test(sid)) {
+        return res.status(400).send('Webhook Error: unsupported or unsigned event');
+      }
+      const real = await stripe.checkout.sessions.retrieve(sid);
+      event = { type: claimed.type, data: { object: real } };
     }
   } catch (err) {
     console.error('Webhook signature verification failed', err.message);
@@ -48,7 +57,16 @@ export default async function handler(req, res) {
   if (event.type === 'checkout.session.completed') {
     const session = event.data.object;
 
+    // Only fulfil money that has actually been received
+    if (session.payment_status !== 'paid') {
+      return res.json({ received: true, skipped: 'not paid' });
+    }
+
     try {
+      // Stripe retries webhooks; never create the same order twice
+      const existing = (await getAllOrders()).find(o => o.stripeSessionId === session.id);
+      if (existing) return res.json({ received: true, duplicate: true });
+
       const lineItems = await stripe.checkout.sessions.listLineItems(session.id, { limit: 100 });
 
       const productNames = lineItems.data.map(li => li.description).join(', ');
